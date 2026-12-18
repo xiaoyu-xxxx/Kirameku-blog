@@ -1,4 +1,4 @@
-from sqlmodel import Session, select
+from sqlmodel import Session, select, func
 from fastapi import HTTPException
 
 from app.models import Comment, GitHubUser
@@ -67,13 +67,23 @@ def get_comments_admin(
     page: int = 1,
     size: int = 20,
 ) -> list[dict]:
-    q = select(Comment).where(Comment.parent_id.is_(None))
-    if status:
-        q = q.where(Comment.status == status)
-    q = q.order_by(Comment.created_at.desc())
+    q = select(Comment).where(*_admin_comment_filters(status))
+    q = q.order_by(Comment.created_at.desc(), Comment.id.desc())
     q = q.offset((page - 1) * size).limit(size)
     rows = list(session.exec(q).all())
     return [_comment_to_dict(session, c, include_ip=True, fetch_replies=True) for c in rows]
+
+
+def _admin_comment_filters(status: str | None) -> list:
+    filters = [Comment.parent_id.is_(None)]
+    if status:
+        filters.append(Comment.status == status)
+    return filters
+
+
+def count_comments_admin(session: Session, status: str | None = None) -> int:
+    query = select(func.count(Comment.id)).where(*_admin_comment_filters(status))
+    return session.exec(query).one()
 
 
 def create_comment(

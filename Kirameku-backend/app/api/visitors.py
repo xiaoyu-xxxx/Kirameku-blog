@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query, Request
 from sqlmodel import Session
 
-from app.deps import get_session
+from app.deps import get_current_user, get_session
 from app.services import visitor_service
 
 router = APIRouter(prefix="/api/visitors", tags=["访客记录"])
@@ -12,6 +12,7 @@ def list_recent_visitors(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
 ):
     """获取最近访客列表"""
     visitors = visitor_service.get_recent_visitors(session, page, size)
@@ -19,7 +20,10 @@ def list_recent_visitors(
 
 
 @router.get("/count")
-def visitor_count(session: Session = Depends(get_session)):
+def visitor_count(
+    session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
+):
     """获取总访客数"""
     return {"code": 0, "count": visitor_service.get_visitor_count(session)}
 
@@ -62,6 +66,7 @@ def record_visitor(
 def delete_visitor(
     visitor_id: int,
     session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
 ):
     """删除单条访客记录"""
     visitor_service.delete_visitor(session, visitor_id)
@@ -69,7 +74,10 @@ def delete_visitor(
 
 
 @router.delete("")
-def clear_visitors(session: Session = Depends(get_session)):
+def clear_visitors(
+    session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
+):
     """清空所有访客记录"""
     visitor_service.clear_visitors(session)
     return {"code": 0, "message": "ok"}

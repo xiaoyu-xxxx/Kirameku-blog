@@ -3,6 +3,7 @@ from sqlmodel import Session
 
 from app.deps import get_session
 from app.schemas import PostCreate, PostUpdate, PostOut, PostDetail, PostExtractRequest, PostExtractOut
+    from app.schemas.post import PostDetailById
 from app.services import post_service
 from app.deps import get_current_user
 from app.utils.extract_article import extract_article_from_url
@@ -41,7 +42,7 @@ def post_count(status: str | None = None, session: Session = Depends(get_session
     return {"count": post_service.count_posts(session, status)}
 
 
-@router.get("/detail/{post_id}", response_model=PostDetail)
+@router.get("/detail/{post_id}", response_model=PostDetailById)
 def get_post_by_id(post_id: int, session: Session = Depends(get_session)):
     return post_service.get_post_by_id(session, post_id)
 

@@ -135,7 +135,7 @@ def get_post_by_id(session: Session, post_id: int) -> dict:
     post = session.get(Post, post_id)
     if not post:
         raise HTTPException(status_code=404, detail="文章不存在")
-    return _post_to_dict(post, session)
+    return {**_post_to_dict(post, session), "category_id": post.category_id}
 
 
 def create_post(session: Session, data: PostCreate) -> dict:

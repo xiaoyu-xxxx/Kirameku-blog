@@ -34,6 +34,15 @@ def create_comment(
 
 # ---- 管理接口 ----
 
+@router.get("/admin/count")
+def admin_comment_count(
+    status: str | None = None,
+    session: Session = Depends(get_session),
+    _: dict = Depends(get_current_user),
+):
+    return {"count": comment_service.count_comments_admin(session, status)}
+
+
 @router.get("/admin")
 def admin_list_comments(
     status: str | None = None, 

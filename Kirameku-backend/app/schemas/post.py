@@ -53,6 +53,10 @@ class PostDetail(PostOut):
     content: str
 
 
+class PostDetailById(PostDetail):
+    category_id: int | None = None
+
+
 class PostExtractRequest(BaseModel):
     url: str
     useJina: bool = False
