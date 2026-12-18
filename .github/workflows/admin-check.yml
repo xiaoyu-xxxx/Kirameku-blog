@@ -1,0 +1,33 @@
+name: React 管理端检查
+
+on:
+  pull_request:
+    paths:
+      - "Kirameku-admin/**"
+      - ".github/workflows/admin-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Kirameku-admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: Kirameku-admin/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: Kirameku-admin/.nvmrc
+          cache: pnpm
+          cache-dependency-path: Kirameku-admin/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kirameku · 文章管理视觉提案</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#20223b;font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif}
+header,header div,.mode,.top,.line,.brand,.entry,.tabs,.title,.identity,.user,.status,.foot,.actions,.chip,.pager{display:flex;align-items:center}
+header{background:#171829;color:#f6f7ff;justify-content:space-between;padding:12px 3%;gap:10px;flex-wrap:wrap}
+header b{letter-spacing:.4px}
+header small{font-size:12px;color:#c6c8dc;margin-left:14px}
+header div{gap:4px}
+.mode{position:absolute;opacity:0;width:1px;height:1px}
+header label{cursor:pointer;font-size:13px;padding:6px 14px;border-radius:8px;color:#d4d5e4}
+#light:checked~header [for=light],#dark:checked~header [for=dark],#solid:checked~header [for=solid]{background:#e7e4ff;color:#392581}
+#light:focus-visible~header [for=light],#dark:focus-visible~header [for=dark],#solid:focus-visible~header [for=solid]{outline:2px solid #a2d9ff;outline-offset:2px}
+.frame{--ink:#171b35;--muted:#515a77;--violet:#6041cf;--on:#fff;--tint:#ece8ff;--hint:#5235b6;--glass:#ffffff75;--rim:#ffffffbc;--thin:#6176ad27;--sheet:#ffffffda;--wash:#fff8;--shadow:0 14px 38px #42317b12;--positive:#09614b;--green:#e0f6ef;--gray:#eef0f7;--yellow:#fef3d9;--ochre:#8d500a;--filter:blur(22px) saturate(128%);--sky:radial-gradient(ellipse at 24% 63%,#ddb9fa 0%,transparent 45%),radial-gradient(ellipse at 56% 0%,#f9cef0 0%,transparent 38%),radial-gradient(ellipse at 99% 95%,#a7defb,transparent 55%),linear-gradient(128deg,#b2c2fb,#f6edff 54%,#bdd6ff);
+position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:220px minmax(0,1fr);padding:22px;gap:24px;min-height:calc(100vh - 58px);color:var(--ink);background:var(--sky)}
+#dark:checked~.frame{--ink:#f0f1ff;--muted:#bbc3de;--violet:#b9a5ff;--on:#191332;--tint:#3b3265;--hint:#e2dbff;--glass:#1319339c;--rim:#dde7ff38;--thin:#c1cafa22;--sheet:#141931e8;--wash:#242c4bac;--shadow:0 14px 36px #09091732;--positive:#90f1d0;--green:#123b38;--gray:#2a334e;--yellow:#47341e;--ochre:#ffdb92;--sky:radial-gradient(ellipse at 7% 20%,#49377e,transparent 45%),radial-gradient(ellipse at 70% 0%,#6b3d78,transparent 41%),radial-gradient(ellipse at 100% 96%,#174571,transparent 55%),linear-gradient(128deg,#0f0b2e,#1a1145 54%,#0d1b3e)}
+#solid:checked~.frame{--sky:#eef1fb;--sheet:#fff;--glass:#fff;--wash:#f8f8fd;--shadow:none;--filter:none}
+.frame:before,.frame:after{content:"";position:absolute;z-index:-1;border-radius:50%;width:110%;height:430px;left:-12%;top:18%;transform:rotate(-21deg);box-shadow:0 -54px 110px #ffffff67,inset 0 32px 70px #ffffff45;border-top:2px solid #ffffff77;filter:blur(3px)}
+.frame:after{left:36%;top:3%;height:570px;transform:rotate(32deg);box-shadow:0 -60px 80px #94beff66,inset 0 18px 76px #c3ecff5e}
+#dark:checked~.frame:before,#dark:checked~.frame:after{opacity:.24}
+#solid:checked~.frame:before,#solid:checked~.frame:after{display:none}
+.glass,.table{background:var(--glass);border:1px solid var(--rim);box-shadow:var(--shadow),inset 0 1px var(--rim);border-radius:20px;-webkit-backdrop-filter:var(--filter);backdrop-filter:var(--filter)}
+aside{padding:20px 14px 16px;display:flex;flex-direction:column}
+.brand{font:700 24px/1.2 Georgia,serif;letter-spacing:-.7px;gap:10px;padding:3px 8px 12px}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{width:32px;height:36px;fill:var(--violet);stroke:none}
+section{margin-top:22px}
+h2{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:1px;margin:0 12px 9px}
+.entry{gap:12px;padding:10px 13px;color:var(--muted);border-radius:12px;margin-bottom:2px;font-weight:500}
+.entry.active{background:var(--wash);color:var(--hint);box-shadow:inset 0 0 0 1px var(--rim),0 3px 12px #49349c0c;font-weight:650}
+.active:after{content:"";margin-left:auto;height:6px;width:6px;border-radius:50%;background:var(--violet)}
+.identity{margin-top:auto;padding:20px 8px 3px;gap:10px}
+.circle{border-radius:50%;display:grid;place-items:center;background:var(--tint);width:36px;height:36px;font-weight:600;color:var(--hint)}
+.identity small{display:block;color:var(--muted)}
+main{min-width:0;max-width:1620px;width:100%;margin:0 auto}
+.top,.foot,.line{justify-content:space-between}
+.top{padding:0 20px;height:58px;border-radius:17px}
+.user,.actions{gap:16px}
+.dim,.user span{color:var(--muted);font-size:13px}
+.divider{height:18px;width:1px;background:var(--thin)}
+.tabs{gap:6px;padding:14px 0 0}
+.tabs span,.chip{gap:10px;display:inline-flex;align-items:center;background:var(--wash);border:1px solid var(--rim);border-radius:10px;padding:7px 13px;color:var(--ink);font-size:13px}
+.tabs span:first-child{background:transparent;border-color:transparent;color:var(--muted)}
+.tabs svg,.chip svg,.pager svg{width:15px;height:15px}
+.tabs span+span{color:var(--hint)}
+.line{padding:28px 3px 21px}
+.title{gap:12px}
+h1{margin:0;font-size:26px;letter-spacing:-.7px}
+.chip.primary{background:var(--violet);color:var(--on);border:1px solid transparent;font-size:14px;font-weight:600;padding:10px 18px;box-shadow:0 5px 16px #5841c32e}
+.table{background:var(--sheet);overflow:hidden}
+.tools{padding:16px 20px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tools div{display:flex;gap:4px}
+.tools .chip{border:1px solid var(--thin)}
+.tools span{padding:7px 14px;font-size:13px;font-weight:500;color:var(--muted)}
+.tools .selected{color:var(--hint);background:var(--tint);border-radius:10px;font-weight:600}
+table{width:100%;border-spacing:0;border-collapse:collapse;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--thin)}
+th{background:var(--wash);border-top:1px solid var(--thin);padding-block:11px;font-size:12px;color:var(--muted);font-weight:500}
+td:first-child,th:first-child{padding-left:28px}
+td:last-child,th:last-child{padding-right:26px}
+td{color:var(--muted)}
+td strong{display:block;font-size:14px;color:var(--ink);font-weight:600}
+td small{display:block;margin-top:3px;font-size:12px}
+td:nth-child(4),th:nth-child(4){text-align:right;padding-right:28px}
+.status{display:inline-flex;width:fit-content;padding:3px 10px;gap:6px;font-size:12px;background:var(--gray);border-radius:20px}
+.status:before{width:6px;height:6px;border-radius:50%;background:currentColor;content:""}
+.published{color:var(--positive);background:var(--green)}
+.archived{color:var(--ochre);background:var(--yellow)}
+.actions{color:var(--hint);font-weight:500;justify-content:space-between}
+.actions svg{color:var(--muted)}
+.foot{padding:17px 26px;color:var(--muted);font-size:13px}
+.pager{gap:8px}
+.pager span,.pager b{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--thin);border-radius:9px}
+.pager b{background:var(--tint);color:var(--hint);border-color:transparent}
+@media(max-width:1100px){.frame{grid-template-columns:1fr;padding:16px}aside,td:nth-child(4),th:nth-child(4){display:none}}
+@media(max-width:760px){.frame{padding:12px}.top{padding:0 14px;height:50px}.user{gap:10px}.user span,.user .divider,.tools>.chip,td:nth-child(2),th:nth-child(2),td:nth-child(5),th:nth-child(5),.actions svg,.title .dim,header small{display:none}
+h1{font-size:21px}.line{padding:20px 2px 16px}.tools{padding:12px 7px}.tools span{padding:7px 9px}.top,.table{border-radius:15px}.chip.primary{padding:8px 12px}.foot{padding:12px}.foot .pager{gap:4px}
+td:first-child,th:first-child{padding-left:13px;width:58%;white-space:normal;overflow-wrap:anywhere}td:last-child,th:last-child{padding-right:12px}td,th{padding:12px 5px}td strong{font-size:13px}.status{padding:3px 6px}.pager span,.pager b{width:24px;height:26px}
+header{padding:10px 12px;font-size:12px}header label{padding:5px 8px;font-size:12px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.table{background:white}#dark:checked~.frame .glass,#dark:checked~.frame .table{background:#181c35}}
+</style>
+<body>
+<input class="mode" name="theme" type="radio" id="light" checked>
+<input class="mode" name="theme" type="radio" id="dark">
+<input class="mode" name="theme" type="radio" id="solid">
+<header><div><b>管理端视觉提案</b><small>示例数据 · 仅主题可切换</small></div><div><label for="light">浅色</label><label for="dark">深色</label><label for="solid">低透明度</label></div></header>
+<div class="frame">
+<aside class="glass"><div class="brand"><svg aria-hidden="true" viewBox="0 0 34 34"><path d="M15 1C14 11 12 15 2 17c10 1 12 5 13 16 2-11 4-15 14-16C19 15 17 11 15 1M27 0q0 5-5 6 5 1 5 6 1-5 6-6-5-1-6-6" /></svg>Kirameku</div>
+<section><h2>工作空间</h2><div class="entry "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>仪表盘</div></section>
+<section><h2>内容管理</h2><div class="entry active"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z M14 3v5h5M9 12h6M9 16h4" /></svg>文章列表</div><div class="entry "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>分类管理</div><div class="entry "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h9l9 9-8 8-10-10z M8 8h.1" /></svg>标签管理</div><div class="entry "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8z" /></svg>说说</div><div class="entry "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM4 17l5-5 4 4 3-3 5 5M15 9h.1" /></svg>相册</div></section>
+<section><h2>互动管理</h2><div class="entry "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 11a9 8 0 1 1-16 5l-2 5 6-2 M3 11a9 8 0 0 1 18 0 M8 10h8M8 14h4" /></svg>评论管理</div><div class="entry "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 21v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a4 4 0 0 1 0 7M18 15q4 1 4 6" /></svg>前台用户</div></section>
+<section><h2>系统</h2><div class="entry "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h11m4 0h3M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0" /></svg>站点设置</div></section>
+<div class="identity"><div class="circle">K</div><div>站点管理者<small>管理员</small></div></div></aside>
+<main>
+<div class="top glass"><div class="user"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 5v14" /></svg><i class="divider"></i><span>内容管理</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>文章列表</div><div class="user"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a9 9 0 0 1-11-11A9 9 0 1 0 20 15z" /></svg><i class="divider"></i><div class="circle">K</div></div></div>
+<div class="tabs"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>仪表盘</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z M14 3v5h5M9 12h6M9 16h4" /></svg>文章列表 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></span></div>
+<div class="line"><div class="title"><h1>文章管理</h1><span class="dim">共 128 篇</span></div><span class="chip primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>写文章</span></div>
+<div class="table">
+<div class="tools"><div><span class="selected">全部</span><span>已发布</span><span>草稿</span><span>已归档</span></div><span class="chip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 6v12m6-12v12" /></svg>显示列</span></div>
+<table aria-label="文章列表视觉示例"><thead><tr><th>文章标题</th><th>分类</th><th>状态</th><th>浏览量</th><th>修改时间</th><th>操作</th></tr></thead><tbody>
+<tr><td><strong>把晚霞留在车窗里</strong><small>#128　摄影 · 旅行</small></td><td>光影日记</td><td><span class="status published">已发布</span></td><td>1,862</td><td>12-18  14:20</td><td><div class="actions">编辑 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" style="stroke-width:3.4"/></svg></div></td></tr>
+<tr><td><strong>用 CSS 做一层通透的毛玻璃</strong><small>#127　CSS · 设计</small></td><td>开发笔记</td><td><span class="status ">草稿</span></td><td>0</td><td>12-17  20:36</td><td><div class="actions">编辑 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" style="stroke-width:3.4"/></svg></div></td></tr>
+<tr><td><strong>写在博客改版之后</strong><small>#126　Kirameku</small></td><td>随笔</td><td><span class="status published">已发布</span></td><td>986</td><td>12-16  09:12</td><td><div class="actions">编辑 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" style="stroke-width:3.4"/></svg></div></td></tr>
+<tr><td><strong>小岛、海风和一卷胶片</strong><small>#125　胶片 · 海边</small></td><td>光影日记</td><td><span class="status published">已发布</span></td><td>2,530</td><td>12-12  18:07</td><td><div class="actions">编辑 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" style="stroke-width:3.4"/></svg></div></td></tr>
+<tr><td><strong>从零整理我的 Markdown 工作流</strong><small>#124　写作 · 工具</small></td><td>开发笔记</td><td><span class="status archived">已归档</span></td><td>741</td><td>12-10  15:44</td><td><div class="actions">编辑 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" style="stroke-width:3.4"/></svg></div></td></tr>
+<tr><td><strong>十月的最后一场雨</strong><small>#123　日常</small></td><td>随笔</td><td><span class="status published">已发布</span></td><td>363</td><td>12-08  22:15</td><td><div class="actions">编辑 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" style="stroke-width:3.4"/></svg></div></td></tr>
+</tbody></table>
+<div class="foot"><span>每页 20 条</span><div class="pager"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" /></svg></span><b>1</b><span>2</span><span>3</span> … <span>7</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg></span></div></div>
+</div></main></div>
+</body></html>
