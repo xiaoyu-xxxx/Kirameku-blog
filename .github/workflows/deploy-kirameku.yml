@@ -1,5 +1,6 @@
 # Kirameku production deploy (CI build + rsync). Workflow-only pushes run both jobs.
 # Re-trigger after SSH_* repository secrets were configured (2026-10-29).
+# 2026-12-19: admin switched from Vue (Kirameku-backend/admin) to React (Kirameku-admin).
 name: Deploy Kirameku
 
 on:
@@ -8,6 +9,7 @@ on:
     paths:
       - "Kirameku/**"
       - "Kirameku-backend/**"
+      - "Kirameku-admin/**"
       - "deploy/**"
       - ".github/workflows/deploy-kirameku.yml"
   workflow_dispatch:
@@ -43,6 +45,7 @@ jobs:
               - 'deploy/restart-frontend.sh'
             backend:
               - 'Kirameku-backend/**'
+              - 'Kirameku-admin/**'
               - 'deploy/restart-backend.sh'
             workflow:
               - '.github/workflows/deploy-kirameku.yml'
@@ -164,22 +167,61 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10.33.0
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
-          cache-dependency-path: Kirameku-backend/admin/pnpm-lock.yaml
+          cache-dependency-path: Kirameku-admin/pnpm-lock.yaml
 
-      - name: Build admin (Vue)
-        working-directory: Kirameku-backend/admin
+      - name: Build admin (React / Kirameku-admin)
+        working-directory: Kirameku-admin
         env:
           NODE_OPTIONS: --max-old-space-size=8192
         run: |
           pnpm install --frozen-lockfile
           pnpm build
+
+      - name: Assemble React dist into Kirameku-backend/admin/dist
+        run: |
+          set -euo pipefail
+          SRC="Kirameku-admin/dist"
+          DST="Kirameku-backend/admin/dist"
+          if [[ ! -f "$SRC/index.html" ]]; then
+            echo "Missing $SRC/index.html — React admin build incomplete; aborting (no sync/restart)."
+            exit 1
+          fi
+          # Vite assets directory (or hashed assets next to index)
+          if [[ ! -d "$SRC/assets" ]]; then
+            echo "Missing $SRC/assets — React admin assets incomplete; aborting."
+            exit 1
+          fi
+          asset_count="$(find "$SRC/assets" -type f | wc -l | tr -d ' ')"
+          if [[ "$asset_count" -lt 1 ]]; then
+            echo "No files under $SRC/assets — aborting."
+            exit 1
+          fi
+          # Clear target so Vue and React index/assets are never mixed
+          rm -rf "$DST"
+          mkdir -p "$DST"
+          cp -a "$SRC"/. "$DST"/
+          test -f "$DST/index.html"
+          test -d "$DST/assets"
+          echo "Assembled admin dist files: $(find "$DST" -type f | wc -l)"
+          echo "--- index.html head ---"
+          head -c 800 "$DST/index.html"
+          echo
+          # Fail if still looks like old Vue packaging
+          if grep -q '/admin/static/js/' "$DST/index.html"; then
+            echo "Assembled index still references Vue /admin/static/js/ — aborting."
+            exit 1
+          fi
+          if ! grep -Eq 'type="module"|/admin/assets/' "$DST/index.html"; then
+            echo "Assembled index does not look like Vite/React output — aborting."
+            exit 1
+          fi
 
       - name: Configure SSH
         env:
