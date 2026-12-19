@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FileInput } from "@/components/admin/file-input"
+import { OptionSelect } from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -289,14 +290,15 @@ export default function DemosPage() {
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="demo-status">状态</FieldLabel>
-                  <NativeSelect
+                  <OptionSelect
                     id="demo-status"
                     name="status"
-                    defaultValue={row?.status ?? 1}
-                  >
-                    <NativeSelectOption value={1}>启用</NativeSelectOption>
-                    <NativeSelectOption value={0}>停用</NativeSelectOption>
-                  </NativeSelect>
+                    defaultValue={String(row?.status ?? 1)}
+                    options={[
+                      { value: "1", label: "启用" },
+                      { value: "0", label: "停用" },
+                    ]}
+                  />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="demo-note">备注</FieldLabel>
@@ -353,9 +355,8 @@ export default function DemosPage() {
               <FieldGroup>
                 <Field>
                   <FieldLabel htmlFor="demo-package">ZIP 文件</FieldLabel>
-                  <Input
+                  <FileInput
                     id="demo-package"
-                    type="file"
                     accept=".zip,application/zip"
                     name="file"
                     required

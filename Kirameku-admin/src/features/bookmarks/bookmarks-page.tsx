@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FileInput } from "@/components/admin/file-input"
+import { OptionSelect } from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -242,17 +243,15 @@ function Rows({
                       <FieldLabel htmlFor="bookmark-category">
                         所属分类
                       </FieldLabel>
-                      <NativeSelect
+                      <OptionSelect
                         id="bookmark-category"
                         name="category_id"
-                        defaultValue={site?.category_id ?? category?.id}
-                      >
-                        {categories.map((row) => (
-                          <NativeSelectOption key={row.id} value={row.id}>
-                            {row.name}
-                          </NativeSelectOption>
-                        ))}
-                      </NativeSelect>
+                        defaultValue={String(site?.category_id ?? category?.id)}
+                        options={categories.map((row) => ({
+                          value: String(row.id),
+                          label: row.name,
+                        }))}
+                      />
                     </Field>
                     <Field>
                       <FieldLabel htmlFor="bookmark-url">链接</FieldLabel>
@@ -289,9 +288,8 @@ function Rows({
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="bookmark-file">上传图标</FieldLabel>
-                  <Input
+                  <FileInput
                     id="bookmark-file"
-                    type="file"
                     accept="image/*,.svg"
                     disabled={upload.isPending}
                     onChange={(event) => {
@@ -380,17 +378,15 @@ export default function BookmarksPage() {
           <Rows kind="categories" categories={categories.data} />
           {!!categories.data.length && (
             <div className="grid gap-3 border-t pt-4">
-              <NativeSelect
+              <OptionSelect
                 aria-label="选择收藏分类"
-                value={current?.id}
-                onChange={(event) => setSelected(Number(event.target.value))}
-              >
-                {categories.data.map((row) => (
-                  <NativeSelectOption key={row.id} value={row.id}>
-                    {row.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+                value={String(current?.id)}
+                onValueChange={(next) => setSelected(Number(next))}
+                options={categories.data.map((row) => ({
+                  value: String(row.id),
+                  label: row.name,
+                }))}
+              />
               {current && (
                 <Rows
                   key={current.id}

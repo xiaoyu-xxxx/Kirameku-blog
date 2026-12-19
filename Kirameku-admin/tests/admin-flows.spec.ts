@@ -196,6 +196,15 @@ test("existing article bookmark, category CRUD and moderation", async ({
   await p
     .locator(".vditor-ir [contenteditable=true]")
     .waitFor({ timeout: 15000 })
+  const category = p.getByRole("combobox", { name: "分类", exact: true })
+  await expect(category).toContainText("保留原分类")
+  await category.click()
+  await p.getByRole("option", { name: "清空分类" }).click()
+  await expect(category).toHaveText("清空分类")
+  await category.click()
+  await p.getByRole("option", { name: /保留原分类/ }).click()
+  await p.getByRole("combobox", { name: "状态", exact: true }).click()
+  await p.getByRole("option", { name: "已发布" }).click()
   await p.getByLabel("标题", { exact: true }).fill("修改标题")
 
   await p.getByRole("button", { name: "返回列表" }).click()
@@ -205,6 +214,7 @@ test("existing article bookmark, category CRUD and moderation", async ({
   await p.getByRole("button", { name: "保存文章" }).click()
   await heading("文章管理")
   assert.equal(writes[0]![1].title, "修改标题")
+  assert.equal(writes[0]![1].status, "published")
   assert.equal(String(writes[0][1].content).trim(), "# 原有正文")
   assert.equal(Object.hasOwn(writes[0][1], "category_id"), false)
   await p.goto("/admin/#/comment/index")

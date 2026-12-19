@@ -14,7 +14,12 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FileInput } from "@/components/admin/file-input"
+import {
+  OptionSelect,
+  fromLabels,
+  statusOptions,
+} from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -125,9 +130,8 @@ function Editor({
         </Field>
         <Field>
           <FieldLabel htmlFor="chatter-upload">上传图片</FieldLabel>
-          <Input
+          <FileInput
             id="chatter-upload"
-            type="file"
             accept="image/*"
             multiple
             disabled={upload.isPending}
@@ -140,19 +144,15 @@ function Editor({
         </Field>
         <Field>
           <FieldLabel htmlFor="chatter-status">状态</FieldLabel>
-          <NativeSelect
+          <OptionSelect
             id="chatter-status"
             name="status"
             defaultValue={entry?.status ?? "draft"}
-          >
-            {entry && !["draft", "published"].includes(entry.status) && (
-              <NativeSelectOption value={entry.status}>
-                {entry.status}
-              </NativeSelectOption>
+            options={statusOptions(
+              { draft: "草稿", published: "已发布" },
+              entry?.status
             )}
-            <NativeSelectOption value="draft">草稿</NativeSelectOption>
-            <NativeSelectOption value="published">已发布</NativeSelectOption>
-          </NativeSelect>
+          />
         </Field>
         {(save.isError || upload.isError) && (
           <RequestError error={save.error ?? upload.error} />
@@ -216,15 +216,16 @@ function ChatterList() {
       title="说说列表"
       actions={<Button onClick={() => setEdit("new")}>新增说说</Button>}
     >
-      <NativeSelect
+      <OptionSelect
         aria-label="说说状态"
         value={status}
-        onChange={(event) => setParams({ status: event.target.value })}
-      >
-        <NativeSelectOption value="">全部状态</NativeSelectOption>
-        <NativeSelectOption value="published">已发布</NativeSelectOption>
-        <NativeSelectOption value="draft">草稿</NativeSelectOption>
-      </NativeSelect>
+        onValueChange={(next) => setParams({ status: next })}
+        options={fromLabels({
+          "": "全部状态",
+          published: "已发布",
+          draft: "草稿",
+        })}
+      />
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (

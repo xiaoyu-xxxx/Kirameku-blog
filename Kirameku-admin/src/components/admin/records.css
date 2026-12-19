@@ -125,7 +125,7 @@
 }
 .list-tools,
 .status-filter,
-.status-filter label {
+.status-filter [data-slot="radio-group-item"] {
   display: flex;
   align-items: center;
 }
@@ -143,22 +143,32 @@
   color: var(--muted-foreground);
   font-size: 13px;
 }
-.status-filter label {
+.status-filter [data-slot="radio-group-item"] {
   border-radius: var(--radius);
   height: 29px;
+  cursor: pointer;
+  aspect-ratio: auto;
+  width: auto;
+  flex-shrink: 1;
+  color: inherit;
+  border: none;
+  background: transparent;
   justify-content: center;
   position: relative;
   padding-inline: 14px;
 }
-.status-filter label:hover {
+.status-filter [data-slot="radio-group-item"]::after {
+  content: none;
+}
+.status-filter [data-slot="radio-group-item"]:hover {
   background: var(--muted);
 }
-.status-filter label:has(:checked) {
+.status-filter [data-slot="radio-group-item"][data-checked] {
   background: var(--secondary);
   color: var(--secondary-foreground);
   font-weight: 600;
 }
-.status-filter label:has(:focus-visible) {
+.status-filter [data-slot="radio-group-item"]:focus-visible {
   outline: 2px solid var(--ring);
 }
 .record-search {
@@ -182,7 +192,7 @@
 .record-search button[type="button"] {
   right: 5px;
 }
-.list-tools select {
+.list-tools [data-slot="select-trigger"] {
   background: var(--card);
 }
 .records {
@@ -285,7 +295,7 @@
   .list-tools .status-filter {
     width: 100%;
   }
-  .status-filter label {
+  .status-filter [data-slot="radio-group-item"] {
     flex: 1;
   }
   .record-search {
@@ -383,7 +393,7 @@
   .status-filter {
     width: 100%;
   }
-  .status-filter label {
+  .status-filter [data-slot="radio-group-item"] {
     padding-inline: 5px;
   }
   .review-table .record-buttons {

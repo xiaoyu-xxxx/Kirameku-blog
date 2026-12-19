@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FileInput } from "@/components/admin/file-input"
+import { OptionSelect, fromLabels } from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -208,9 +209,8 @@ function Photos({ album }: { album: Album }) {
               </Field>
               <Field>
                 <FieldLabel htmlFor="photo-file">上传图片</FieldLabel>
-                <Input
+                <FileInput
                   id="photo-file"
-                  type="file"
                   accept="image/*"
                   disabled={upload.isPending}
                   onChange={(event) => {
@@ -226,21 +226,16 @@ function Photos({ album }: { album: Album }) {
               </Field>
               <Field>
                 <FieldLabel htmlFor="photo-orientation">方向</FieldLabel>
-                <NativeSelect
+                <OptionSelect
                   id="photo-orientation"
                   value={orientation}
-                  onChange={(event) => setOrientation(event.target.value)}
-                >
-                  {Object.entries({
+                  onValueChange={(next) => setOrientation(next)}
+                  options={fromLabels({
                     landscape: "横图",
                     portrait: "竖图",
                     square: "方图",
-                  }).map(([value, label]) => (
-                    <NativeSelectOption key={value} value={value}>
-                      {label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                  })}
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor="photo-sort">排序</FieldLabel>

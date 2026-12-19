@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { OptionSelect, fromLabels } from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -56,7 +56,8 @@ const size = 20
 export default function GithubUsersPage() {
   const [params, setParams] = useSearchParams()
   const text = params.get("q") ?? ""
-  const filter = params.get("banned") ?? ""
+  const banned = params.get("banned")
+  const filter = banned === "yes" || banned === "no" ? banned : ""
   const pageValue = Number(params.get("page"))
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? pageValue : 1
   const [detailId, setDetailId] = useState<number | null>(null)
@@ -124,17 +125,12 @@ export default function GithubUsersPage() {
         <Button type="submit" variant="outline">
           搜索
         </Button>
-        <NativeSelect
+        <OptionSelect
           aria-label="禁用状态"
           value={filter}
-          onChange={(event) =>
-            setParams({ q: text, banned: event.target.value })
-          }
-        >
-          <NativeSelectOption value="">全部用户</NativeSelectOption>
-          <NativeSelectOption value="no">正常</NativeSelectOption>
-          <NativeSelectOption value="yes">已禁用</NativeSelectOption>
-        </NativeSelect>
+          onValueChange={(next) => setParams({ q: text, banned: next })}
+          options={fromLabels({ "": "全部用户", no: "正常", yes: "已禁用" })}
+        />
       </form>
       {query.isPending ? (
         <Loading />

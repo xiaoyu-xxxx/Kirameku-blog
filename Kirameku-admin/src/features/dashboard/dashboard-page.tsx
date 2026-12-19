@@ -29,7 +29,7 @@ import {
   CardContent,
   CardAction,
 } from "@/components/ui/card"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { OptionSelect, fromLabels } from "@/components/admin/option-select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   ChartContainer,
@@ -132,17 +132,15 @@ function Trend({ stats }: { stats: Stats }) {
               <TabsTrigger value="posts">发文</TabsTrigger>
             </TabsList>
           </Tabs>
-          <NativeSelect
+          <OptionSelect
             aria-label="统计周期"
-            value={days}
-            onChange={(event) => setDays(Number(event.target.value))}
-          >
-            {[7, 14, 30].map((n) => (
-              <NativeSelectOption key={n} value={n}>
-                近 {n} 天
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            value={String(days)}
+            onValueChange={(next) => setDays(Number(next))}
+            options={[7, 14, 30].map((n) => ({
+              value: String(n),
+              label: `近 ${n} 天`,
+            }))}
+          />
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -233,14 +231,12 @@ function Distribution({ stats }: { stats: Stats }) {
       <CardHeader>
         <CardTitle>{browsers ? "浏览器分布" : "文章分类"}</CardTitle>
         <CardAction>
-          <NativeSelect
+          <OptionSelect
             aria-label="分布类型"
             value={browsers ? "browsers" : "categories"}
-            onChange={(e) => setBrowsers(e.target.value === "browsers")}
-          >
-            <NativeSelectOption value="categories">分类</NativeSelectOption>
-            <NativeSelectOption value="browsers">浏览器</NativeSelectOption>
-          </NativeSelect>
+            onValueChange={(next) => setBrowsers(next === "browsers")}
+            options={fromLabels({ categories: "分类", browsers: "浏览器" })}
+          />
         </CardAction>
       </CardHeader>
       <CardContent>

@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { FileInput } from "@/components/admin/file-input"
 import { Textarea } from "@/components/ui/textarea"
 import { Loading, Page, RequestError } from "@/components/admin/page"
 import { api } from "@/lib/api"
@@ -171,9 +172,8 @@ export function AccountPage() {
             </Field>
             <Field>
               <FieldLabel htmlFor="account-upload">上传头像</FieldLabel>
-              <Input
+              <FileInput
                 id="account-upload"
-                type="file"
                 accept="image/*"
                 disabled={upload.isPending}
                 onChange={(event) => {

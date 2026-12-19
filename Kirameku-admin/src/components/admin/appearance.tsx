@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { OptionSelect, fromLabels } from "@/components/admin/option-select"
 
 const key = "kirameku-admin.appearance"
 function apply(value: string) {
@@ -21,12 +21,11 @@ export function Appearance() {
   )
   return (
     <div className="appearance">
-      <NativeSelect
+      <OptionSelect
         aria-label="界面主题"
         size="sm"
         value={value}
-        onChange={(event) => {
-          const next = event.target.value
+        onValueChange={(next) => {
           apply(next)
           setValue(next)
           try {
@@ -35,10 +34,8 @@ export function Appearance() {
             /* 仅本次生效 */
           }
         }}
-      >
-        <NativeSelectOption value="mist">山岚</NativeSelectOption>
-        <NativeSelectOption value="neutral">素白</NativeSelectOption>
-      </NativeSelect>
+        options={fromLabels({ mist: "山岚", neutral: "素白" })}
+      />
     </div>
   )
 }

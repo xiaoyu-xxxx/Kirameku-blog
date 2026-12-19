@@ -22,4 +22,18 @@ export default defineConfig([
       'react-refresh/only-export-components': 'off',
     },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-alert': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXOpeningElement[name.name='select']",
+          message: '使用 OptionSelect 或 shadcn Select，避免弹出系统原生菜单。',
+        },
+      ],
+      'no-restricted-imports': ['error', { patterns: ['**/native-select'] }],
+    },
+  },
 ])

@@ -1,4 +1,5 @@
-import { useId, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { ImageIcon, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,24 +19,19 @@ export function StatusFilter({
   value: string
   onChange: (value: string) => void
 }) {
-  const name = useId()
   return (
-    <fieldset className="status-filter">
-      <legend className="sr-only">{label}</legend>
+    <RadioGroup
+      className="status-filter"
+      aria-label={label}
+      value={value}
+      onValueChange={onChange}
+    >
       {Object.entries({ "": "全部", ...options }).map(([key, title]) => (
-        <label key={key}>
-          <input
-            type="radio"
-            name={name}
-            value={key}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-            checked={value === key}
-            onChange={() => onChange(key)}
-          />
+        <RadioGroupItem key={key} value={key}>
           {title}
-        </label>
+        </RadioGroupItem>
       ))}
-    </fieldset>
+    </RadioGroup>
   )
 }
 

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { StatusFilter } from "@/components/admin/records"
 import { PostRow } from "./post-row"
 import { Button } from "@/components/ui/button"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { OptionSelect, fromLabels } from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -154,27 +154,26 @@ export default function PostsPage() {
             </Button>
           )}
         </form>
-        <NativeSelect
+        <OptionSelect
           aria-label="文章排序"
           value={sort}
-          onChange={(event) => update({ sort: event.target.value })}
-        >
-          <NativeSelectOption value="">置顶优先</NativeSelectOption>
-          <NativeSelectOption value="updated">最近修改</NativeSelectOption>
-          <NativeSelectOption value="oldest">最早修改</NativeSelectOption>
-          <NativeSelectOption value="views">浏览最多</NativeSelectOption>
-        </NativeSelect>
-        <NativeSelect
+          onValueChange={(next) => update({ sort: next })}
+          options={fromLabels({
+            "": "置顶优先",
+            updated: "最近修改",
+            oldest: "最早修改",
+            views: "浏览最多",
+          })}
+        />
+        <OptionSelect
           aria-label="每页条数"
-          value={size}
-          onChange={(event) => update({ size: Number(event.target.value) })}
-        >
-          {[10, 20, 50, 100].map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              每页 {value} 条
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          value={String(size)}
+          onValueChange={(next) => update({ size: Number(next) })}
+          options={[10, 20, 50, 100].map((n) => ({
+            value: String(n),
+            label: `每页 ${n} 条`,
+          }))}
+        />
       </div>
       {table.isPending ? (
         <Loading />

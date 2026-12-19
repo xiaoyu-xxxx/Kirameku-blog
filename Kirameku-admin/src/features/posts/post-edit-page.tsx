@@ -17,7 +17,9 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { ConfirmAction } from "@/components/admin/confirm-action"
+import { FileInput } from "@/components/admin/file-input"
+import { OptionSelect, statusOptions } from "@/components/admin/option-select"
 import { Textarea } from "@/components/ui/textarea"
 import { Loading, NoResults, Page, RequestError } from "@/components/admin/page"
 import { api } from "@/lib/api"
@@ -92,6 +94,7 @@ function EditForm({ post }: { post: Detail | undefined }) {
   const [category, setCategory] = useState("unchanged")
   const [pinned, setPinned] = useState(post?.is_pinned ?? false)
   const [dirty, setDirty] = useState(false)
+  const [confirmExtract, setConfirmExtract] = useState(false)
   const [url, setUrl] = useState("")
   const [useJina, setUseJina] = useState(false)
   const [error, setError] = useState("")
@@ -238,6 +241,19 @@ function EditForm({ post }: { post: Detail | undefined }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <ConfirmAction
+        open={confirmExtract}
+        onClose={() => setConfirmExtract(false)}
+        title="覆盖当前文章内容？"
+        confirmLabel="继续提取"
+        pending={extract.isPending}
+        action={() => {
+          setConfirmExtract(false)
+          extract.mutate()
+        }}
+      >
+        提取结果可能替换当前标题、摘要、封面和正文。保存文章后才会写入站点。
+      </ConfirmAction>
       <form
         onSubmit={submit}
         onChange={() => setDirty(true)}
@@ -270,13 +286,10 @@ function EditForm({ post }: { post: Detail | undefined }) {
                     setError("Markdown 编辑器尚未就绪，请稍后重试。")
                     return
                   }
-                  if (
-                    !content.current ||
-                    window.confirm("提取结果会覆盖当前正文。继续？")
-                  ) {
-                    setError("")
-                    extract.mutate()
-                  }
+                  setError("")
+                  if (content.current || title || description || cover)
+                    setConfirmExtract(true)
+                  else extract.mutate()
                 }}
               >
                 {extract.isPending ? "提取中…" : "提取"}
@@ -323,9 +336,8 @@ function EditForm({ post }: { post: Detail | undefined }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="post-cover-file">上传封面</FieldLabel>
-              <Input
+              <FileInput
                 id="post-cover-file"
-                type="file"
                 accept="image/*"
                 disabled={upload.isPending}
                 onChange={(event) => {
@@ -340,24 +352,29 @@ function EditForm({ post }: { post: Detail | undefined }) {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field>
               <FieldLabel htmlFor="post-category">分类</FieldLabel>
-              <NativeSelect
+              <OptionSelect
                 id="post-category"
                 value={category}
-                onChange={(event) => setCategory(event.target.value)}
+                onValueChange={(next) => {
+                  setCategory(next)
+                  setDirty(true)
+                }}
                 disabled={categories.isPending || categories.isError}
-              >
-                <NativeSelectOption value="unchanged">
-                  {post?.category ? `保留原分类 · ${post.category}` : "未分类"}
-                </NativeSelectOption>
-                {post && (
-                  <NativeSelectOption value="none">清空分类</NativeSelectOption>
-                )}
-                {categories.data?.map((item) => (
-                  <NativeSelectOption key={item.id} value={item.id}>
-                    {item.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+                separateAfter={post ? 2 : 1}
+                options={[
+                  {
+                    value: "unchanged",
+                    label: post?.category
+                      ? `保留原分类 · ${post.category}`
+                      : "未分类",
+                  },
+                  ...(post ? [{ value: "none", label: "清空分类" }] : []),
+                  ...(categories.data ?? []).map((item) => ({
+                    value: String(item.id),
+                    label: item.name,
+                  })),
+                ]}
+              />
               {categories.isError && (
                 <Button
                   type="button"
@@ -384,22 +401,13 @@ function EditForm({ post }: { post: Detail | undefined }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="post-status">状态</FieldLabel>
-              <NativeSelect
+              <OptionSelect
                 id="post-status"
                 name="status"
                 defaultValue={post?.status ?? "draft"}
-              >
-                {post && !Object.hasOwn(postStatus, post.status) && (
-                  <NativeSelectOption value={post.status}>
-                    {post.status}
-                  </NativeSelectOption>
-                )}
-                {Object.entries(postStatus).map(([value, label]) => (
-                  <NativeSelectOption key={value} value={value}>
-                    {label}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+                onValueChange={() => setDirty(true)}
+                options={statusOptions(postStatus, post?.status)}
+              />
             </Field>
             <Field>
               <FieldLabel htmlFor="post-word-count">字数</FieldLabel>

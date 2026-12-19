@@ -18,7 +18,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { OptionSelect, fromLabels } from "@/components/admin/option-select"
 import { Textarea } from "@/components/ui/textarea"
 import { ConfirmAction } from "@/components/admin/confirm-action"
 import { Loading, NoResults, Page, RequestError } from "@/components/admin/page"
@@ -322,25 +322,22 @@ export default function SiteSettingsPage() {
               </Field>
               <Field>
                 <FieldLabel htmlFor="new-type">数据类型</FieldLabel>
-                <NativeSelect
+                <OptionSelect
                   id="new-type"
                   value={newType}
-                  onChange={(event) => setNewType(event.target.value)}
-                >
-                  {Object.entries(types).map(([value, label]) => (
-                    <NativeSelectOption key={value} value={value}>
-                      {label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                  onValueChange={(next) => setNewType(next)}
+                  options={fromLabels(types)}
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor="new-value">初始值</FieldLabel>
                 {newType === "boolean" ? (
-                  <NativeSelect id="new-value" name="value">
-                    <NativeSelectOption value="false">否</NativeSelectOption>
-                    <NativeSelectOption value="true">是</NativeSelectOption>
-                  </NativeSelect>
+                  <OptionSelect
+                    id="new-value"
+                    name="value"
+                    defaultValue="false"
+                    options={fromLabels({ false: "否", true: "是" })}
+                  />
                 ) : (
                   <Input
                     key={newType}

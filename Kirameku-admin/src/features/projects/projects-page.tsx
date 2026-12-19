@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FileInput } from "@/components/admin/file-input"
+import { OptionSelect, statusOptions } from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -165,9 +166,8 @@ function ProjectForm({
           </Field>
           <Field>
             <FieldLabel htmlFor="project-upload">上传封面</FieldLabel>
-            <Input
+            <FileInput
               id="project-upload"
-              type="file"
               accept="image/*"
               disabled={upload.isPending}
               onChange={(event) => {
@@ -195,22 +195,12 @@ function ProjectForm({
           ))}
           <Field>
             <FieldLabel htmlFor="project-status">状态</FieldLabel>
-            <NativeSelect
+            <OptionSelect
               id="project-status"
               name="status"
               defaultValue={project?.status ?? "developing"}
-            >
-              {project && !Object.hasOwn(statuses, project.status) && (
-                <NativeSelectOption value={project.status}>
-                  {project.status}
-                </NativeSelectOption>
-              )}
-              {Object.entries(statuses).map(([value, label]) => (
-                <NativeSelectOption key={value} value={value}>
-                  {label}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+              options={statusOptions(statuses, project?.status)}
+            />
           </Field>
           <Field>
             <FieldLabel htmlFor="project-status-label">状态文案</FieldLabel>

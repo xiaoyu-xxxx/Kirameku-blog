@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { FileInput } from "@/components/admin/file-input"
 import { ConfirmAction } from "@/components/admin/confirm-action"
 import { Loading, NoResults, Page, RequestError } from "@/components/admin/page"
 import { api } from "@/lib/api"
@@ -254,10 +255,9 @@ function ModelEditor({
         {(editor.type === "upload" || editor.type === "append") && (
           <Field>
             <FieldLabel htmlFor="live-file">ZIP 文件</FieldLabel>
-            <Input
+            <FileInput
               id="live-file"
               name="file"
-              type="file"
               accept=".zip,application/zip"
               required
             />

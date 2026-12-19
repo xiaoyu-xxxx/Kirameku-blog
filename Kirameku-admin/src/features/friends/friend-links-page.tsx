@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FileInput } from "@/components/admin/file-input"
+import { OptionSelect, fromLabels } from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -137,9 +138,8 @@ function FriendForm({
           </Field>
           <Field>
             <FieldLabel htmlFor="friend-file">上传头像</FieldLabel>
-            <Input
+            <FileInput
               id="friend-file"
-              type="file"
               accept="image/*"
               disabled={upload.isPending}
               onChange={(event) => {
@@ -251,15 +251,16 @@ export default function FriendLinksPage() {
       actions={<Button onClick={() => setEdit("new")}>新增友链</Button>}
     >
       <div className="flex items-center gap-2">
-        <NativeSelect
+        <OptionSelect
           value={status}
           aria-label="审核状态"
-          onChange={(event) => setStatus(event.target.value)}
-        >
-          <NativeSelectOption value="">全部</NativeSelectOption>
-          <NativeSelectOption value="approved">已审核</NativeSelectOption>
-          <NativeSelectOption value="pending">待审核</NativeSelectOption>
-        </NativeSelect>
+          onValueChange={(next) => setStatus(next)}
+          options={fromLabels({
+            "": "全部",
+            approved: "已审核",
+            pending: "待审核",
+          })}
+        />
         {pending !== undefined && (
           <Badge variant="secondary">待审核 {pending}</Badge>
         )}

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { OptionSelect } from "@/components/admin/option-select"
 import {
   Table,
   TableBody,
@@ -247,22 +247,17 @@ function RecordsPage({ external }: { external: boolean }) {
                     <div className="flex flex-wrap gap-3">
                       <Field className="w-fit">
                         <FieldLabel htmlFor="external-method">方法</FieldLabel>
-                        <NativeSelect
+                        <OptionSelect
                           id="external-method"
                           name="method"
                           defaultValue={externalRow?.method ?? "GET"}
-                        >
-                          {[
+                          options={[
                             ...new Set([
                               ...methods,
                               ...(externalRow ? [externalRow.method] : []),
                             ]),
-                          ].map((method) => (
-                            <NativeSelectOption key={method} value={method}>
-                              {method}
-                            </NativeSelectOption>
-                          ))}
-                        </NativeSelect>
+                          ].map((method) => ({ value: method, label: method }))}
+                        />
                       </Field>
                       <Field className="min-w-32 flex-1">
                         <FieldLabel htmlFor="external-path">路径</FieldLabel>
