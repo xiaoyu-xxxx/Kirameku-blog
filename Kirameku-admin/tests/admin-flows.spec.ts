@@ -172,7 +172,7 @@ test("existing article bookmark, category CRUD and moderation", async ({
   await p.getByRole("button", { name: "登录", exact: true }).click()
   await heading("文章管理")
   await p.getByText(post.title, { exact: true }).waitFor()
-  await p.getByLabel("文章状态").selectOption("published")
+  await p.getByRole("radio", { name: "已发布" }).click()
   await p.getByText("没有符合条件的文章").waitFor()
   await p.getByRole("button", { name: "清除筛选" }).click()
   await p.getByText(post.title, { exact: true }).waitFor()

@@ -22,7 +22,7 @@ export function Page({
   return (
     <section className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">{title}</h1>
+        <h1 className="page-title">{title}</h1>
         {actions}
       </div>
       {children}

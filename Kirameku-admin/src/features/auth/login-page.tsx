@@ -111,7 +111,7 @@ export default function LoginPage() {
   if (auth.session) return <Navigate to={destination} replace />
 
   return (
-    <main className="grid min-h-svh place-items-center px-4 py-10">
+    <main className="login-page grid min-h-svh place-items-center px-4 py-10">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>

@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/admin/records"
 import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
@@ -165,16 +166,12 @@ function Photos({ album }: { album: Album }) {
                 <TableCell>{photo.orientation}</TableCell>
                 <TableCell>{photo.sort}</TableCell>
                 <TableCell>
-                  <Button
-                    size="sm"
-                    variant="ghost"
+                  <DeleteButton
                     onClick={() => {
                       remove.reset()
                       setSelected(photo)
                     }}
-                  >
-                    删除
-                  </Button>
+                  />
                 </TableCell>
               </TableRow>
             ))}
@@ -383,16 +380,12 @@ export default function AlbumsPage() {
                   >
                     编辑
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
+                  <DeleteButton
                     onClick={() => {
                       remove.reset()
                       setDeletion(item)
                     }}
-                  >
-                    删除
-                  </Button>
+                  />
                 </TableCell>
               </TableRow>
             ))}

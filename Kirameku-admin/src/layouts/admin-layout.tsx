@@ -3,7 +3,17 @@ import { useQuery } from "@tanstack/react-query"
 import {
   FileText,
   Folder,
-  Gauge,
+  LayoutDashboard,
+  Images,
+  Bookmark,
+  FolderKanban,
+  Globe,
+  ArrowUpRight,
+  Mail,
+  MessagesSquare,
+  Bot,
+  MapPinned,
+  Plug,
   Info,
   Link2,
   LogOut,
@@ -16,12 +26,7 @@ import {
   X,
 } from "lucide-react"
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-} from "@/components/ui/breadcrumb"
+import { Appearance } from "@/components/admin/appearance"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
@@ -45,7 +50,10 @@ import { api } from "@/lib/api"
 
 const landing = "/dashboard/index"
 const menus = [
-  { label: "概览", items: [{ to: landing, title: "仪表盘", icon: Gauge }] },
+  {
+    label: "概览",
+    items: [{ to: landing, title: "仪表盘", icon: LayoutDashboard }],
+  },
   {
     label: "内容管理",
     items: [
@@ -53,17 +61,17 @@ const menus = [
       { to: "/category/index", title: "分类管理", icon: Folder },
       { to: "/tag/index", title: "标签管理", icon: Tag },
       { to: "/demo-case/index", title: "案例 Demo", icon: Package },
-      { to: "/project/index", title: "项目管理", icon: Folder },
-      { to: "/album/index", title: "相册管理", icon: Folder },
-      { to: "/bookmark/index", title: "收藏夹", icon: Folder },
-      { to: "/chatter/index", title: "说说管理", icon: MessageCircle },
+      { to: "/project/index", title: "项目管理", icon: FolderKanban },
+      { to: "/album/index", title: "相册管理", icon: Images },
+      { to: "/bookmark/index", title: "收藏夹", icon: Bookmark },
+      { to: "/chatter/index", title: "说说管理", icon: MessagesSquare },
     ],
   },
   {
     label: "审核",
     items: [
       { to: "/comment/index", title: "评论管理", icon: MessageCircle },
-      { to: "/message/index", title: "留言管理", icon: MessageCircle },
+      { to: "/message/index", title: "留言管理", icon: Mail },
       { to: "/github-user/index", title: "前台用户", icon: Users },
       { to: "/friend-link/index", title: "友链管理", icon: Link2 },
     ],
@@ -71,11 +79,11 @@ const menus = [
   {
     label: "站点",
     items: [
-      { to: "/visitor/index", title: "访客管理", icon: Users },
+      { to: "/visitor/index", title: "访客管理", icon: MapPinned },
       { to: "/setting/site-setting/index", title: "站点设置", icon: Settings },
-      { to: "/setting/external-api/index", title: "外部 API", icon: Link2 },
+      { to: "/setting/external-api/index", title: "外部 API", icon: Plug },
       { to: "/setting/about-page/index", title: "关于页", icon: Info },
-      { to: "/live2d/index", title: "看板娘管理", icon: Users },
+      { to: "/live2d/index", title: "看板娘管理", icon: Bot },
     ],
   },
 ]
@@ -162,20 +170,22 @@ function Workspace({
     href: path + location.search,
     title: title ?? "管理端",
   }
+  // Direct hash changes may reuse the same history key.
+  const locationKey = location.key + ":" + current.href
   const [workspace, setWorkspace] = useState(() => ({
     locationKey: "",
     tabs: readTabs(key),
   }))
   const known = workspace.tabs.some((tab) => tab.path === path)
   const tabs =
-    title && workspace.locationKey !== location.key
+    title && workspace.locationKey !== locationKey
       ? known
         ? workspace.tabs.map((tab) => (tab.path === path ? current : tab))
         : [...workspace.tabs.slice(-29), current]
       : workspace.tabs
 
-  if (workspace.locationKey !== location.key) {
-    setWorkspace({ locationKey: location.key, tabs })
+  if (workspace.locationKey !== locationKey) {
+    setWorkspace({ locationKey, tabs })
   }
 
   useEffect(() => {
@@ -185,6 +195,12 @@ function Workspace({
       /* optional preference */
     }
   }, [key, workspace.tabs])
+
+  useEffect(() => {
+    document
+      .querySelector(".workspace-tabs [data-current=true]")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }, [path])
 
   function close(tab: WorkspaceTab) {
     const next = tabs.filter((entry) => entry.path !== tab.path)
@@ -197,11 +213,13 @@ function Workspace({
           }))
         }
       })
-    } else setWorkspace({ locationKey: location.key, tabs: next })
+    } else setWorkspace({ locationKey, tabs: next })
   }
 
   return (
-    <SidebarProvider>
+    <SidebarProvider
+      style={{ "--sidebar-width": "14rem" } as React.CSSProperties}
+    >
       <Sidebar collapsible="icon">
         <SidebarHeader>
           <SidebarMenu>
@@ -210,8 +228,18 @@ function Workspace({
                 render={<Link to={landing} />}
                 tooltip="Kirameku"
               >
-                <Gauge />
-                <span className="font-semibold">Kirameku 管理端</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 36 36"
+                  className="brand-symbol"
+                >
+                  <rect width="36" height="36" rx="10" fill="var(--primary)" />
+                  <path
+                    fill="var(--primary-foreground)"
+                    d="M9 9h5v9L22 9h6l-9 10 9 9h-7l-7-8v8H9Z"
+                  />
+                </svg>
+                <span className="brand-name">Kirameku</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -226,7 +254,16 @@ function Workspace({
                 render={<Link to="/account-settings" />}
                 tooltip="账户设置"
               >
-                <User />
+                {profile.avatar ? (
+                  <img
+                    src={profile.avatar}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="size-6 rounded-full object-cover group-data-[collapsible=icon]:size-4"
+                  />
+                ) : (
+                  <User />
+                )}
                 <span>{profile.nickname || profile.username}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -240,51 +277,49 @@ function Workspace({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0">
-        <header className="flex min-h-12 items-center gap-2 border-b px-3">
+        <header className="workspace-bar">
           <SidebarTrigger />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbPage>{current.title}</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </header>
-        {!!tabs.length && (
-          <nav
-            aria-label="工作标签"
-            className="flex min-w-0 gap-1 overflow-x-auto border-b px-3 py-1"
-          >
-            {tabs.map((tab) => (
-              <div key={tab.path} className="flex shrink-0 items-center">
-                <Button
-                  nativeButton={false}
-                  size="sm"
-                  variant={tab.path === path ? "secondary" : "ghost"}
-                  render={
-                    <Link
-                      to={tab.href}
-                      aria-current={tab.path === path ? "page" : undefined}
-                    />
-                  }
-                >
-                  {tab.title}
-                </Button>
-                <Button
-                  size="icon-xs"
-                  variant="ghost"
-                  aria-label={`关闭${tab.title}`}
-                  onClick={() => close(tab)}
-                >
-                  <X />
-                </Button>
-              </div>
-            ))}
+          <nav aria-label="工作标签" className="workspace-tabs">
+            {tabs.map((tab) => {
+              const Icon =
+                items.find((item) => item.to === tab.path)?.icon ?? FileText
+              return (
+                <div key={tab.path} data-current={tab.path === path}>
+                  <Link
+                    to={tab.href}
+                    aria-current={tab.path === path ? "page" : undefined}
+                  >
+                    <Icon aria-hidden="true" />
+                    {tab.title}
+                  </Link>
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={`关闭${tab.title}`}
+                    onClick={() => close(tab)}
+                  >
+                    <X />
+                  </Button>
+                </div>
+              )
+            })}
           </nav>
-        )}
-        <main className="min-w-0 p-3 md:p-5">
+          <Appearance />
+          <a
+            className="blog-link"
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="访问博客"
+          >
+            <Globe />
+            <span>访问博客</span>
+            <ArrowUpRight />
+          </a>
+        </header>
+        <div className="workspace-body">
           <Outlet />
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

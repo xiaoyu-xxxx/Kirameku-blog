@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/admin/records"
 import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Badge } from "@/components/ui/badge"
@@ -344,16 +345,12 @@ export default function ProjectsPage() {
                   >
                     编辑
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
+                  <DeleteButton
                     onClick={() => {
                       remove.reset()
                       setDeletion(project)
                     }}
-                  >
-                    删除
-                  </Button>
+                  />
                 </TableCell>
               </TableRow>
             ))}

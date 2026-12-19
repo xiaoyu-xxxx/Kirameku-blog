@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useBlocker, useNavigate, useParams } from "react-router"
+import { useBlocker, useLocation, useNavigate, useParams } from "react-router"
 import Vditor from "vditor"
 import "vditor/dist/index.css"
 import {
@@ -21,7 +21,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
 import { Loading, NoResults, Page, RequestError } from "@/components/admin/page"
 import { api } from "@/lib/api"
-import { postStatus, type Post } from "./posts-page"
+import { postStatus, type Post } from "./post"
 import type { Taxonomy } from "@/features/taxonomy/taxonomy-page"
 
 type Detail = Post & { content: string; category_id?: number | null }
@@ -99,6 +99,8 @@ function EditForm({ post }: { post: Detail | undefined }) {
   const content = useRef(initialContent)
   const editor = useRef<Vditor | null>(null)
   const navigate = useNavigate()
+  const { search } = useLocation()
+  const listUrl = "/post/index" + search
   const client = useQueryClient()
   const allowNavigation = useRef(false)
   const blocker = useBlocker(() => dirty && !allowNavigation.current)
@@ -132,8 +134,9 @@ function EditForm({ post }: { post: Detail | undefined }) {
       allowNavigation.current = true
       setDirty(false)
       void client.invalidateQueries({ queryKey: ["posts"] })
+      void client.invalidateQueries({ queryKey: ["dashboard"] })
       if (post) client.removeQueries({ queryKey: ["post", String(post.id)] })
-      void navigate("/post/index")
+      void navigate(listUrl)
     },
   })
   const upload = useMutation({
@@ -451,7 +454,7 @@ function EditForm({ post }: { post: Detail | undefined }) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => void navigate("/post/index")}
+              onClick={() => void navigate(listUrl)}
             >
               返回列表
             </Button>

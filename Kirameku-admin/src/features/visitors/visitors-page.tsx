@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/admin/records"
 import { useEffect, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
@@ -152,16 +153,12 @@ export default function VisitorsPage() {
                       {visitor.created_at?.replace("T", " ").slice(0, 19)}
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
+                      <DeleteButton
                         onClick={() => {
                           remove.reset()
                           setDeletion(visitor)
                         }}
-                      >
-                        删除
-                      </Button>
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

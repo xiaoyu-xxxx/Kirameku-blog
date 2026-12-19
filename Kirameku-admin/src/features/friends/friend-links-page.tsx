@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/admin/records"
 import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Badge } from "@/components/ui/badge"
@@ -322,16 +323,12 @@ export default function FriendLinksPage() {
                   >
                     编辑
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
+                  <DeleteButton
                     onClick={() => {
                       remove.reset()
                       setDeletion(item)
                     }}
-                  >
-                    删除
-                  </Button>
+                  />
                 </TableCell>
               </TableRow>
             ))}

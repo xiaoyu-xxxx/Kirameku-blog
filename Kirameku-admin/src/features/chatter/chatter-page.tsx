@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/admin/records"
 import { useEffect, useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
@@ -280,16 +281,12 @@ function ChatterList() {
                       >
                         编辑
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
+                      <DeleteButton
                         onClick={() => {
                           remove.reset()
                           setDeletion(row)
                         }}
-                      >
-                        删除
-                      </Button>
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

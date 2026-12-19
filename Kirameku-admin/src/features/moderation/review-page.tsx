@@ -1,9 +1,13 @@
 import { Fragment, useEffect, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
-import { Badge } from "@/components/ui/badge"
+import { Check, X, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import {
+  StatusFilter,
+  RecordStatus,
+  DeleteButton,
+} from "@/components/admin/records"
 import {
   Table,
   TableBody,
@@ -118,20 +122,23 @@ export function ReviewPage({
     mutationFn: (id: number) => api(`${endpoint}/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       setSelected(null)
+      void client.invalidateQueries({ queryKey: ["dashboard"] })
       return client.invalidateQueries({ queryKey: [resource] })
     },
   })
 
   function actions(entry: Entry) {
+    const busy = update.isPending || remove.isPending
     return (
-      <>
+      <div className="row-actions">
         {entry.status !== "approved" && (
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
-            disabled={update.isPending}
+            disabled={busy}
             onClick={() => update.mutate({ id: entry.id, status: "approved" })}
           >
+            <Check data-icon="inline-start" />
             通过
           </Button>
         )}
@@ -139,23 +146,21 @@ export function ReviewPage({
           <Button
             variant="ghost"
             size="sm"
-            disabled={update.isPending}
+            disabled={busy}
             onClick={() => update.mutate({ id: entry.id, status: "rejected" })}
           >
+            <X data-icon="inline-start" />
             拒绝
           </Button>
         )}
-        <Button
-          variant="ghost"
-          size="sm"
+        <DeleteButton
+          disabled={busy}
           onClick={() => {
             remove.reset()
             setSelected(entry)
           }}
-        >
-          删除
-        </Button>
-      </>
+        />
+      </div>
     )
   }
 
@@ -167,9 +172,9 @@ export function ReviewPage({
           <span className="text-xs text-muted-foreground">
             {entry.created_at?.replace("T", " ").slice(0, 19)}
           </span>
-          <Badge variant="secondary">
+          <RecordStatus value={entry.status}>
             {states[entry.status] ?? entry.status}
-          </Badge>
+          </RecordStatus>
         </div>
         <p className="break-words whitespace-pre-wrap">{entry.content}</p>
         <div>{actions(entry)}</div>
@@ -182,18 +187,12 @@ export function ReviewPage({
 
   return (
     <Page title={title}>
-      <NativeSelect
-        aria-label="审核状态"
+      <StatusFilter
+        label="审核状态"
+        options={states}
         value={status}
-        onChange={(event) => changePage(1, event.target.value)}
-      >
-        <NativeSelectOption value="">全部状态</NativeSelectOption>
-        {Object.entries(states).map(([value, label]) => (
-          <NativeSelectOption key={value} value={value}>
-            {label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        onChange={(value) => changePage(1, value)}
+      />
       {update.isError && <RequestError error={update.error} />}
       {query.isPending ? (
         <Loading />
@@ -204,21 +203,14 @@ export function ReviewPage({
           {!query.data.items.length ? (
             <NoResults title="本页暂无记录" />
           ) : (
-            <Table>
+            <Table className="records review-table">
               <TableHeader>
                 <TableRow>
-                  {[
-                    "用户",
-                    "内容",
-                    "状态",
-                    "回复",
-                    ...(comments ? [chatter ? "说说" : "文章"] : ["点赞"]),
-                    "IP",
-                    "时间",
-                    "操作",
-                  ].map((label) => (
-                    <TableHead key={label}>{label}</TableHead>
-                  ))}
+                  {["用户 / 来源", "内容", "状态", "时间 / IP", "操作"].map(
+                    (label) => (
+                      <TableHead key={label}>{label}</TableHead>
+                    )
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -227,26 +219,28 @@ export function ReviewPage({
                   const replies = replyCount(entry)
                   return (
                     <Fragment key={entry.id}>
-                      <TableRow>
-                        <TableCell>
-                          {entry.github_user?.login || "访客"}
-                          <p className="text-xs text-muted-foreground">
-                            #{entry.id}
-                          </p>
+                      <TableRow className="record-line" data-expanded={open}>
+                        <TableCell className="review-user">
+                          <span className="font-medium">
+                            {entry.github_user?.login || "访客"}
+                          </span>
+                          <small>
+                            #{entry.id} ·{" "}
+                            {comments
+                              ? chatter
+                                ? "说说 #" + (entry.chatter_id ?? "—")
+                                : "文章 #" + (entry.post_id ?? "—")
+                              : (entry.likes ?? 0) + " 赞"}
+                          </small>
                         </TableCell>
-                        <TableCell className="max-w-md min-w-44 break-words whitespace-pre-wrap">
-                          {entry.content}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">
-                            {states[entry.status] ?? entry.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {replies ? (
+                        <TableCell className="record-main">
+                          <div className="max-h-40 overflow-auto wrap-anywhere whitespace-pre-wrap">
+                            {entry.content}
+                          </div>
+                          {replies > 0 && (
                             <Button
-                              size="sm"
-                              variant="ghost"
+                              size="xs"
+                              variant="link"
                               aria-expanded={open}
                               onClick={() =>
                                 setExpanded((current) =>
@@ -256,26 +250,32 @@ export function ReviewPage({
                                 )
                               }
                             >
+                              <ChevronDown
+                                data-icon="inline-start"
+                                className={open ? "rotate-180" : undefined}
+                              />
                               {open ? "收起" : `展开 ${replies} 条`}
                             </Button>
-                          ) : (
-                            "—"
                           )}
                         </TableCell>
-                        <TableCell>
-                          {comments
-                            ? (entry.post_id ?? entry.chatter_id)
-                            : entry.likes}
+                        <TableCell className="record-state">
+                          <RecordStatus value={entry.status}>
+                            {states[entry.status] ?? entry.status}
+                          </RecordStatus>
                         </TableCell>
-                        <TableCell>{entry.ip || "—"}</TableCell>
-                        <TableCell>
-                          {entry.created_at?.replace("T", " ").slice(0, 19)}
+                        <TableCell className="record-time">
+                          <time dateTime={entry.created_at}>
+                            {entry.created_at?.replace("T", " ").slice(0, 19)}
+                          </time>
+                          <small>{entry.ip || "—"}</small>
                         </TableCell>
-                        <TableCell>{actions(entry)}</TableCell>
+                        <TableCell className="record-buttons">
+                          {actions(entry)}
+                        </TableCell>
                       </TableRow>
                       {open && !!entry.replies?.length && (
-                        <TableRow>
-                          <TableCell colSpan={8}>
+                        <TableRow className="record-details">
+                          <TableCell colSpan={5}>
                             <ul className="grid gap-2 whitespace-normal">
                               {entry.replies.map(reply)}
                             </ul>

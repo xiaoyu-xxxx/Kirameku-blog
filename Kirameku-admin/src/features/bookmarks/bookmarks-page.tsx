@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/admin/records"
 import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
@@ -197,16 +198,12 @@ function Rows({
                   <Button variant="ghost" size="sm" onClick={() => open(value)}>
                     编辑
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
+                  <DeleteButton
                     onClick={() => {
                       remove.reset()
                       setRemoveItem(value)
                     }}
-                  >
-                    删除
-                  </Button>
+                  />
                 </TableCell>
               </TableRow>
             ))}

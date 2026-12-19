@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/admin/records"
 import { useState, type FormEvent } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
@@ -171,16 +172,12 @@ export function TaxonomyPage({ kind }: { kind: "categories" | "tags" }) {
                   <Button variant="ghost" size="sm" onClick={() => open(row)}>
                     编辑
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
+                  <DeleteButton
                     onClick={() => {
                       remove.reset()
                       setDeletion(row)
                     }}
-                  >
-                    删除
-                  </Button>
+                  />
                 </TableCell>
               </TableRow>
             ))}

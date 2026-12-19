@@ -1,0 +1,408 @@
+/* Shared table surfaces and action cells */
+[data-slot="table-container"] {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  font-variant-numeric: tabular-nums;
+  scrollbar-width: thin;
+}
+[data-slot="table"] {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+[data-slot="table"] :is(th, td) {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border);
+}
+[data-slot="table"] th {
+  padding-block: 12px;
+  background: color-mix(in srgb, var(--muted) 68%, var(--card));
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+[data-slot="table"] :is(th, td):first-child {
+  padding-left: 20px;
+}
+[data-slot="table"] :is(th, td):last-child {
+  padding-right: 20px;
+}
+[data-slot="table"] tbody tr:last-child > td {
+  border-bottom: none;
+}
+[data-slot="table"] tbody tr {
+  background: var(--card);
+}
+[data-slot="table"] tbody tr:is(:hover, :focus-within, [data-expanded="true"]) {
+  background: color-mix(in srgb, var(--muted) 59%, var(--card));
+}
+[data-slot="table"] :is(th, td):last-child:not([colspan]) {
+  text-align: right;
+}
+[data-slot="table"] td:last-child:not([colspan]) {
+  width: 1%;
+}
+[data-slot="table"]
+  td:last-child:not([colspan])
+  [data-slot="button"]:not(.delete-record):hover {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.delete-record {
+  margin-left: 8px;
+  color: var(--muted-foreground);
+  position: relative;
+}
+.delete-record:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  width: 1px;
+  height: 15px;
+  background: var(--border);
+}
+.delete-record:is(:hover, :focus-visible) {
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
+}
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.record-buttons .row-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+.record-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font-size: 12px;
+  font-weight: 520;
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, currentColor 8%, var(--card));
+  border-radius: 7px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+.record-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.record-status:is([data-status="published"], [data-status="approved"]) {
+  color: var(--published);
+}
+.record-status:is([data-status="pending"], [data-status="draft"]) {
+  color: var(--pending);
+}
+.record-status[data-status="rejected"] {
+  color: var(--destructive);
+}
+.record-thumbnail {
+  width: 62px;
+  height: 41px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.record-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.record-thumbnail svg {
+  width: 17px;
+}
+.list-tools,
+.status-filter,
+.status-filter label {
+  display: flex;
+  align-items: center;
+}
+.list-tools {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.status-filter {
+  width: fit-content;
+  gap: 3px;
+  background: var(--card);
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 3px);
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.status-filter label {
+  border-radius: var(--radius);
+  height: 29px;
+  justify-content: center;
+  position: relative;
+  padding-inline: 14px;
+}
+.status-filter label:hover {
+  background: var(--muted);
+}
+.status-filter label:has(:checked) {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-weight: 600;
+}
+.status-filter label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+}
+.record-search {
+  position: relative;
+  width: clamp(180px, 21cqw, 300px);
+  margin-left: auto;
+}
+.record-search input {
+  padding-inline: 34px;
+  background: var(--card);
+}
+.record-search button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+}
+.record-search button[type="submit"] {
+  left: 3px;
+}
+.record-search button[type="button"] {
+  right: 5px;
+}
+.list-tools select {
+  background: var(--card);
+}
+.records {
+  table-layout: fixed;
+}
+.posts-table th:nth-child(2) {
+  width: 12%;
+}
+.posts-table th:nth-child(3),
+.review-table th:nth-child(3) {
+  width: 102px;
+}
+.posts-table th:nth-child(4) {
+  width: 113px;
+}
+.posts-table th:nth-child(5) {
+  width: 125px;
+}
+.posts-table th:last-child,
+.review-table th:last-child {
+  width: 222px;
+}
+.review-table th:nth-child(1) {
+  width: 16%;
+}
+.review-table th:nth-child(4) {
+  width: 182px;
+}
+.records .record-main,
+.records .post-category,
+.records .review-user,
+.records .record-time,
+.records .record-details td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.records .record-time,
+.records .post-views,
+.records .post-category {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.records small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+.post-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.post-link:hover {
+  color: var(--primary);
+}
+.inline-stat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+.inline-stat svg {
+  width: 14px;
+  height: 14px;
+}
+.inline-stat + .inline-stat {
+  margin-top: 5px;
+}
+.records .record-details td {
+  background: color-mix(in srgb, var(--muted) 70%, var(--card));
+  box-shadow: inset 3px 0 var(--primary);
+}
+.post-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  font-size: 13px;
+  padding: 4px;
+}
+.post-facts > div:last-child {
+  grid-column: 1 / -1;
+}
+.post-facts dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+@container workspace (min-width:840px) {
+  [data-slot="table"]:not(.records) :is(td, th):last-child:not([colspan]) {
+    position: sticky;
+    right: 0;
+  }
+  [data-slot="table"]:not(.records) td:last-child:not([colspan]) {
+    background: inherit;
+  }
+}
+@container workspace (max-width:920px) {
+  .list-tools .status-filter {
+    width: 100%;
+  }
+  .status-filter label {
+    flex: 1;
+  }
+  .record-search {
+    margin-left: 0;
+    flex: 1;
+    min-width: 185px;
+  }
+  .records,
+  .records tbody,
+  .records td {
+    display: block;
+  }
+  .records thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  .records .record-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+  }
+  .records .record-line:not(:last-child) {
+    border-bottom: 1px solid var(--border);
+  }
+  .records .record-line > td:nth-child(n) {
+    padding: 0;
+    width: auto;
+    min-width: 0;
+    border: 0;
+  }
+  .records .record-state {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .records .record-buttons {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .records .record-time {
+    grid-column: 1;
+    font-size: 12px;
+  }
+  .records .record-time small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .records .post-category {
+    display: none;
+  }
+  .posts-table .post-views {
+    grid-column: 1;
+    display: flex;
+    gap: 14px;
+  }
+  .posts-table .record-time {
+    grid-area: 2/2;
+    text-align: right;
+  }
+  .posts-table .record-buttons {
+    grid-column: 1/-1;
+  }
+  .posts-table .inline-stat {
+    margin-top: 0;
+  }
+  .review-table .record-main {
+    grid-column: 1/-1;
+  }
+  .review-table .record-time small {
+    display: block;
+    margin-left: 0;
+  }
+  .record-details {
+    display: block;
+  }
+  .post-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .post-facts > div:last-child {
+    grid-column: 1/-1;
+  }
+  .record-thumbnail {
+    width: 49px;
+    height: 36px;
+  }
+}
+@container workspace (max-width:455px) {
+  .list-tools .record-search {
+    min-width: 100%;
+  }
+  .status-filter {
+    width: 100%;
+  }
+  .status-filter label {
+    padding-inline: 5px;
+  }
+  .review-table .record-buttons {
+    grid-column: 1/-1;
+  }
+  .review-table .record-time {
+    grid-column: 1/-1;
+  }
+  .review-table .record-time small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .records .record-line {
+    padding: 14px 12px;
+  }
+  .post-link {
+    gap: 8px;
+  }
+  .record-status {
+    padding: 3px 6px;
+  }
+}
