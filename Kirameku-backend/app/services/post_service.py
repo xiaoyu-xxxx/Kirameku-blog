@@ -1,6 +1,6 @@
 from datetime import datetime
 import json
-from sqlmodel import Session, select, func
+from sqlmodel import Session, select, func, col
 from fastapi import HTTPException
 
 from app.models import Post, Category, Tag, PostTag
@@ -88,6 +88,15 @@ def _post_to_dict(post: Post, session: Session) -> dict:
     }
 
 
+def _post_filters(status: str | None, keyword: str):
+    filters = []
+    if status:
+        filters.append(Post.status == status)
+    if keyword.strip():
+        filters.append(col(Post.title).contains(keyword.strip(), autoescape=True))
+    return filters
+
+
 def get_posts(
     session: Session,
     status: str | None = None,
@@ -95,10 +104,10 @@ def get_posts(
     tag: str | None = None,
     page: int = 1,
     size: int = 10,
+    keyword: str = "",
+    sort: str = "default",
 ) -> list[dict]:
-    q = select(Post)
-    if status:
-        q = q.where(Post.status == status)
+    q = select(Post).where(*_post_filters(status, keyword))
     if category:
         cat = session.exec(select(Category).where(Category.slug == category)).first()
         if cat and cat.id is not None:
@@ -114,7 +123,12 @@ def get_posts(
             ]
             q = q.where(Post.id.in_(post_ids))
 
-    q = q.order_by(Post.is_pinned.desc(), Post.created_at.desc())
+    ordering = {
+        "updated": (Post.updated_at.desc(),),
+        "oldest": (Post.updated_at.asc(),),
+        "views": (Post.views.desc(),),
+    }.get(sort, (Post.is_pinned.desc(), Post.created_at.desc()))
+    q = q.order_by(*ordering, Post.id.desc())
     q = q.offset((page - 1) * size).limit(size)
     posts = list(session.exec(q).all())
     return [_post_to_dict(p, session) for p in posts]
@@ -214,10 +228,8 @@ def delete_post(session: Session, post_id: int):
     session.commit()
 
 
-def count_posts(session: Session, status: str | None = None) -> int:
-    q = select(func.count(Post.id))
-    if status:
-        q = q.where(Post.status == status)
+def count_posts(session: Session, status: str | None = None, keyword: str = "") -> int:
+    q = select(func.count(Post.id)).where(*_post_filters(status, keyword))
     return session.exec(q).one()
 
 

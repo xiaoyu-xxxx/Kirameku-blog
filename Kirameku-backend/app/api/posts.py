@@ -1,11 +1,12 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlmodel import Session
 
-from app.deps import get_session
+from app.deps import get_session, get_current_user
 from app.schemas import PostCreate, PostUpdate, PostOut, PostDetail, PostExtractRequest, PostExtractOut
-    from app.schemas.post import PostDetailById
+from app.schemas.post import PostDetailById
 from app.services import post_service
-from app.deps import get_current_user
 from app.utils.extract_article import extract_article_from_url
 
 router = APIRouter(prefix="/api/posts", tags=["文章"])
@@ -32,14 +33,20 @@ def list_posts(
     tag: str | None = None,
     page: int = Query(1, ge=1),
     size: int = Query(10, ge=1, le=200),
+    q: str = Query("", max_length=200),
+    sort: Literal["default", "updated", "oldest", "views"] = "default",
     session: Session = Depends(get_session),
 ):
-    return post_service.get_posts(session, status, category, tag, page, size)
+    return post_service.get_posts(session, status, category, tag, page, size, q, sort)
 
 
 @router.get("/count")
-def post_count(status: str | None = None, session: Session = Depends(get_session)):
-    return {"count": post_service.count_posts(session, status)}
+def post_count(
+    status: str | None = None,
+    q: str = Query("", max_length=200),
+    session: Session = Depends(get_session),
+):
+    return {"count": post_service.count_posts(session, status, q)}
 
 
 @router.get("/detail/{post_id}", response_model=PostDetailById)
